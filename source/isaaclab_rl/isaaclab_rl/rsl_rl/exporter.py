@@ -51,16 +51,9 @@ class _TorchPolicyExporter(torch.nn.Module):
         super().__init__()
         self.is_recurrent = policy.is_recurrent
         # copy policy parameters
-        if hasattr(policy, "actor"):
-            self.actor = copy.deepcopy(policy.actor)
-            if self.is_recurrent:
-                self.rnn = copy.deepcopy(policy.memory_a.rnn)
-        elif hasattr(policy, "student"):
-            self.actor = copy.deepcopy(policy.student)
-            if self.is_recurrent:
-                self.rnn = copy.deepcopy(policy.memory_s.rnn)
-        else:
-            raise ValueError("Policy does not have an actor/student module.")
+        self.actor = copy.deepcopy(policy.mlp)
+        if self.is_recurrent:
+            self.rnn = copy.deepcopy(policy.rnn.rnn)
         # set up recurrent network
         if self.is_recurrent:
             self.rnn.cpu()
@@ -124,16 +117,9 @@ class _OnnxPolicyExporter(torch.nn.Module):
         self.verbose = verbose
         self.is_recurrent = policy.is_recurrent
         # copy policy parameters
-        if hasattr(policy, "actor"):
-            self.actor = copy.deepcopy(policy.actor)
-            if self.is_recurrent:
-                self.rnn = copy.deepcopy(policy.memory_a.rnn)
-        elif hasattr(policy, "student"):
-            self.actor = copy.deepcopy(policy.student)
-            if self.is_recurrent:
-                self.rnn = copy.deepcopy(policy.memory_s.rnn)
-        else:
-            raise ValueError("Policy does not have an actor/student module.")
+        self.actor = copy.deepcopy(policy.mlp)
+        if self.is_recurrent:
+            self.rnn = copy.deepcopy(policy.rnn.rnn)
         # set up recurrent network
         if self.is_recurrent:
             self.rnn.cpu()
